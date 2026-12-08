@@ -97,7 +97,7 @@ export default function FieldView(_: ViewProps) {
         const radius = scaleSqrt().domain([0, 26]).range([4, size.width < 640 ? 16 : 26])
         const points = placed.map(point => ({ ...point, px: x(point.x), py: y(point.y), r: radius(point.model.peakMemoryGigabytes ?? 2) }))
         const best = frontier(points.map(point => ({ x: point.px, y: -point.py }))).map(point => ({ x: point.x, y: -point.y }))
-        const names = size.width < 640 ? [] : fitLabels(points.map(point => ({ x: point.px, y: point.py, clearance: point.r + 5, text: shortName(point.model), id: point.model.id })), size.width - margin.right, size.height - margin.bottom)
+        const names = size.width < 640 ? [] : fitLabels(points.map(point => ({ x: point.px, y: point.py, clearance: point.r + 5, text: shortName(point.model), id: point.model.id })), size.width - margin.right, size.height - margin.bottom, points.map(point => ({ x: point.px, y: point.py, r: point.r * 0.7 })), margin.left)
         return { margin, x, y, points, best, names }
     }, [shown, across, up, size])
 
