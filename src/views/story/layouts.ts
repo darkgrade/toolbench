@@ -88,9 +88,12 @@ export function makeLayouts(shoot: Shoot): Layouts {
                 y[index] = (centreY + Math.sin(turn * GOLDEN_ANGLE) * spread) / space.height
             }
         }
-        // The top three by name, each on the first side of its cluster that is clear of the others: in a small plot the three sit close together.
+        // The top three by name, under their clusters; in a small plot, where the three sit close together, each on the first side of its cluster that is clear of the others.
+        const under = (model: number): Label => ({ u: x[model * turnCount], v: y[model * turnCount] + (cluster * 1.25) / space.height, text: shortName(models[model]), tone: 'strong' })
         const named = [0, 1, 2].map(model => ({ x: x[model * turnCount] * space.width, y: y[model * turnCount] * space.height, clearance: cluster * 1.25, text: shortName(models[model]) }))
-        const labels: Label[] = fitLabels(named, space.width, space.height).map(({ item, x: at, y: down, anchor }) => ({ u: at / space.width, v: down / space.height, text: item.text, tone: 'strong' as const, align: anchor === 'middle' ? 'center' : anchor }))
+        const labels: Label[] = space.wide
+            ? [0, 1, 2].map(under)
+            : fitLabels(named, space.width, space.height).map(({ item, x: at, y: down, anchor }) => ({ u: at / space.width, v: down / space.height, text: item.text, tone: 'strong' as const, align: anchor === 'middle' ? 'center' : anchor }))
         return { x, y, color, radius: Math.max(1.6, cluster / 8.2), labels }
     }
 
