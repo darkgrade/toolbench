@@ -271,8 +271,9 @@ export default function WatchView(_: ViewProps) {
     const caption = captionTime(said.said)
     const spoken = Number.isFinite(elapsed) ? said.said.slice(0, Math.ceil((Math.min(elapsed, caption) / caption) * said.said.length)) : said.said
     const act = shoot.acts[said.act]
+    // The lanes fill what the viewfinder leaves; on a phone on its side that is nothing, so there the whole view scrolls and the lanes follow it.
     return (
-        <div ref={frame} className="flex h-full flex-col" style={{ background: INK.background }}>
+        <div ref={frame} className="flex h-full flex-col [@media(max-height:500px)]:overflow-y-auto" style={{ background: INK.background }}>
             <div className="flex flex-col gap-2 px-4 pt-2 pb-4 sm:px-8">
                 <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
                     <p className={TYPE.label}>
@@ -297,7 +298,7 @@ export default function WatchView(_: ViewProps) {
                 </p>
                 <p className="text-sm text-muted-foreground">Should happen: {said.expected}</p>
             </div>
-            <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-4 sm:px-8">
+            <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-4 sm:px-8 [@media(max-height:500px)]:flex-none [@media(max-height:500px)]:overflow-visible">
                 <div className="mx-auto grid max-w-7xl gap-6" style={{ gridTemplateColumns: `repeat(${visible.length}, minmax(0, 1fr))` }}>
                     {visible.map((id, lane) => (
                         <Lane

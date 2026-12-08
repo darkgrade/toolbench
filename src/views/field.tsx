@@ -21,6 +21,9 @@ interface Axis {
 }
 
 const gigabytes = (value: number): string => `${value < 1 ? value.toFixed(2) : value.toFixed(value < 10 ? 1 : 0)} GB`
+/** A chart shorter than this, a phone's on its side, crowds its names onto the circles and axes: there each name keeps clear of them, or waits for room. */
+const SMALL_CHART_PIXELS = 360
+
 const ACROSS: Axis[] = [
     { id: 'wait', label: 'Typical wait', value: model => model.decisionMedianMs, format: seconds, log: true },
     { id: 'slow', label: 'Slow wait', value: model => model.decisionP90Ms, format: seconds, log: true },
@@ -97,7 +100,8 @@ export default function FieldView(_: ViewProps) {
         const radius = scaleSqrt().domain([0, 26]).range([4, size.width < 640 ? 16 : 26])
         const points = placed.map(point => ({ ...point, px: x(point.x), py: y(point.y), r: radius(point.model.peakMemoryGigabytes ?? 2) }))
         const best = frontier(points.map(point => ({ x: point.px, y: -point.py }))).map(point => ({ x: point.x, y: -point.y }))
-        const names = size.width < 640 ? [] : fitLabels(points.map(point => ({ x: point.px, y: point.py, clearance: point.r + 5, text: shortName(point.model), id: point.model.id })), size.width - margin.right, size.height - margin.bottom)
+        const small = size.height < SMALL_CHART_PIXELS
+        const names = size.width < 640 ? [] : fitLabels(points.map(point => ({ x: point.px, y: point.py, clearance: point.r + 5, text: shortName(point.model), id: point.model.id })), size.width - margin.right, size.height - margin.bottom, small ? points.map(point => ({ x: point.px, y: point.py, r: point.r * 0.7 })) : [], small ? margin.left : 0, small ? 20 : 0)
         return { margin, x, y, points, best, names }
     }, [shown, across, up, size])
 

@@ -55,9 +55,12 @@ export function makeLayouts(shoot: Shoot): Layouts {
 
     function rowLabels(space: Space): Label[] {
         const left = gutter(space)
-        const every = space.height / modelCount >= 12 ? 1 : space.height / modelCount >= 6 ? 2 : 4
+        const pitch = (space.height * 0.955) / modelCount
+        // a label is 11 pixels tall with no leading, so rows that far apart can each be named
+        const every = pitch >= 11 ? 1 : pitch >= 5.5 ? 2 : 4
+        // the last row is always named; the one named before it is dropped when the two would touch
         return models.flatMap((model, index): Label[] =>
-            index % every === 0 || index === modelCount - 1
+            (index % every === 0 && (index === modelCount - 1 || (modelCount - 1 - index) * pitch >= 11)) || index === modelCount - 1
                 ? [{ u: left - 0.012, v: rowCentre(index), text: space.wide ? shortName(model) : String(index + 1), align: 'end', href: space.wide ? `${BENCH.path}${model.id}/` : undefined }]
                 : []
         )
@@ -88,10 +91,12 @@ export function makeLayouts(shoot: Shoot): Layouts {
                 y[index] = (centreY + Math.sin(turn * GOLDEN_ANGLE) * spread) / space.height
             }
         }
-        const labels: Label[] = [0, 1, 2].map(model => {
-            const index = model * turnCount
-            return { u: x[index], v: y[index] + (cluster * 1.25) / space.height, text: shortName(models[model]), tone: 'strong' as const }
-        })
+        // The top three by name, under their clusters; in a small plot, where the three sit close together, each on the first side of its cluster that is clear of the others.
+        const under = (model: number): Label => ({ u: x[model * turnCount], v: y[model * turnCount] + (cluster * 1.25) / space.height, text: shortName(models[model]), tone: 'strong' })
+        const named = [0, 1, 2].map(model => ({ x: x[model * turnCount] * space.width, y: y[model * turnCount] * space.height, clearance: cluster * 1.25, text: shortName(models[model]) }))
+        const labels: Label[] = space.wide
+            ? [0, 1, 2].map(under)
+            : fitLabels(named, space.width, space.height).map(({ item, x: at, y: down, anchor }) => ({ u: at / space.width, v: down / space.height, text: item.text, tone: 'strong' as const, align: anchor === 'middle' ? 'center' : anchor }))
         return { x, y, color, radius: Math.max(1.6, cluster / 8.2), labels }
     }
 
@@ -189,7 +194,9 @@ export function makeLayouts(shoot: Shoot): Layouts {
         const names = fitLabels(
             models.slice(0, space.wide ? 12 : 5).map(model => ({ x: across(model.decisionMedianMs) * space.width, y: up(model.turnsPassed ?? floor) * space.height, clearance: blob * 1.5, text: shortName(model), model })),
             space.width,
-            space.height
+            space.height,
+            [],
+            left * space.width
         )
         const labels: Label[] = [
             ...names.map((name): Label => ({ u: name.x / space.width, v: name.y / space.height, text: name.item.text, tone: 'strong', align: name.anchor === 'middle' ? 'center' : name.anchor, href: `${BENCH.path}${name.item.model.id}/` })),
