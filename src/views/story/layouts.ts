@@ -55,9 +55,12 @@ export function makeLayouts(shoot: Shoot): Layouts {
 
     function rowLabels(space: Space): Label[] {
         const left = gutter(space)
-        const every = space.height / modelCount >= 12 ? 1 : space.height / modelCount >= 6 ? 2 : 4
+        const pitch = (space.height * 0.955) / modelCount
+        // a label is 11 pixels tall with no leading, so rows that far apart can each be named
+        const every = pitch >= 11 ? 1 : pitch >= 5.5 ? 2 : 4
+        // the last row is always named; the one named before it is dropped when the two would touch
         return models.flatMap((model, index): Label[] =>
-            index % every === 0 || index === modelCount - 1
+            (index % every === 0 && (index === modelCount - 1 || (modelCount - 1 - index) * pitch >= 11)) || index === modelCount - 1
                 ? [{ u: left - 0.012, v: rowCentre(index), text: space.wide ? shortName(model) : String(index + 1), align: 'end', href: space.wide ? `${BENCH.path}${model.id}/` : undefined }]
                 : []
         )
@@ -191,7 +194,9 @@ export function makeLayouts(shoot: Shoot): Layouts {
         const names = fitLabels(
             models.slice(0, space.wide ? 12 : 5).map(model => ({ x: across(model.decisionMedianMs) * space.width, y: up(model.turnsPassed ?? floor) * space.height, clearance: blob * 1.5, text: shortName(model), model })),
             space.width,
-            space.height
+            space.height,
+            [],
+            left * space.width
         )
         const labels: Label[] = [
             ...names.map((name): Label => ({ u: name.x / space.width, v: name.y / space.height, text: name.item.text, tone: 'strong', align: name.anchor === 'middle' ? 'center' : name.anchor, href: `${BENCH.path}${name.item.model.id}/` })),
