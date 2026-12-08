@@ -43,10 +43,10 @@ const overCircle = (box: Box, circle: Keepout): boolean => {
 
 /**
  * Places names in the order given (most important first) inside a width × height area, clear of
- * one another, of any circle in `keepout` but their own point's, and of the area's left `gutter`
- * pixels, where an axis's labels are.
+ * one another, of any circle in `keepout` but their own point's, of the area's left `gutter`
+ * pixels, where an axis's labels are, and of its top `ceiling` pixels, where an axis's title is.
  */
-export function fitLabels<T extends Named>(items: T[], width: number, height: number, keepout: Keepout[] = [], gutter = 0): Fitted<T>[] {
+export function fitLabels<T extends Named>(items: T[], width: number, height: number, keepout: Keepout[] = [], gutter = 0, ceiling = 0): Fitted<T>[] {
     const taken: Box[] = []
     const fitted: Fitted<T>[] = []
     for (const item of items) {
@@ -59,7 +59,7 @@ export function fitLabels<T extends Named>(items: T[], width: number, height: nu
         ]
         for (const side of sides) {
             const box: Box = { left: side.left - 3, right: side.left + length + 3, top: side.y - LINE_HEIGHT / 2, bottom: side.y + LINE_HEIGHT / 2 }
-            if (box.left < gutter || box.right > width || box.top < 0 || box.bottom > height || taken.some(other => overlaps(box, other))) continue
+            if (box.left < gutter || box.right > width || box.top < ceiling || box.bottom > height || taken.some(other => overlaps(box, other))) continue
             if (keepout.some(circle => !(circle.x === item.x && circle.y === item.y) && overCircle(box, circle))) continue
             taken.push(box)
             fitted.push({ item, x: side.x, y: side.y, anchor: side.anchor })
