@@ -65,7 +65,7 @@ export class RunningServer {
         if (this.child.exitCode !== null || this.child.signalCode !== null) return
         const exited = new Promise<void>(done => this.child.once('exit', () => done()))
         this.child.kill('SIGTERM')
-        const forced = setTimeout(() => this.child.kill('SIGKILL'), 5000)
+        const forced = setTimeout(() => this.child.kill('SIGKILL'), 20_000)
         await exited
         clearTimeout(forced)
     }

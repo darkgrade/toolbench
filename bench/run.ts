@@ -244,6 +244,15 @@ function runningEngines(): string[] {
         .filter(line => (line.trim().split(/\s+/)[1] ?? '').split('/').at(-1) === 'llama-server')
 }
 
+/** Waits for every llama-server to be gone from the process list (a stopped one can linger a moment while the GPU is released), 30 s at most. */
+async function enginesGone(): Promise<boolean> {
+    for (let waited = 0; runningEngines().length; waited += 500) {
+        if (waited >= 30_000) return false
+        await new Promise(resolve => setTimeout(resolve, 500))
+    }
+    return true
+}
+
 /**
  * Reads the fixed start of every request (system prompt and tool list, about 5k tokens) once, untimed, as
  * Darkgrade Studio does when it loads a model, so the first turn isn't timed on a one-off read that
@@ -320,7 +329,7 @@ async function measure(model: TextModel, pass: number, passes: number, server: R
     } finally {
         await server?.stop()
     }
-    if (server && runningEngines().length) throw new Error('llama-server did not exit')
+    if (server && !(await enginesGone())) throw new Error('llama-server did not exit')
     // A cloud model whose requests failed has no score: the vendor or the gateway refused, not the model.
     const refused = model.cloud && records.find(record => record.reply.startsWith('(error:'))
     if (refused) throw new Error(`${model.name}: ${refused.reply.slice(8, 400)}`)
@@ -500,7 +509,7 @@ async function main(): Promise<void> {
             // An error never replaces a published score: the model keeps its last good row (the run still fails).
             const kept = rows.get(model.id)
             rows.set(model.id, typeof kept?.score === 'number' ? { ...kept, lastError: message } : { id: model.id, name: model.name, maker: model.maker, error: message })
-            if (runningEngines().length) throw new Error(`stopping: llama-server still running after ${model.id} failed`)
+            if (!(await enginesGone())) throw new Error(`stopping: llama-server still running after ${model.id} failed`)
         }
         const ordered = [...rows.values()].sort((first, second) => Number(second.score ?? -1) - Number(first.score ?? -1))
         writeFileSync(RESULTS_PATH, `${JSON.stringify({ ...details, models: ordered }, null, 2)}\n`)
