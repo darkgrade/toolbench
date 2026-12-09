@@ -4795,8 +4795,8 @@
       "maker": "NVIDIA"
     },
     {
-      "id": "nanbeige4.3-3b",
-      "error": "~/.cache/darkgrade-bench/toolbench/llama.cpp/llama-server exited with code 1; see ./results/raw/nanbeige4.3-3b.server.log"
+      "error": "                                                         ^\nerror: stopping: llama-server still running after nanbeige4.3-3b failed\n      at main (/Users/agents/apps/toolbench/work/toolbench/bench/run.ts:503:52)\n\nBun v1.4.5 (macOS arm64)",
+      "id": "nanbeige4.3-3b"
     }
   ]
 }
