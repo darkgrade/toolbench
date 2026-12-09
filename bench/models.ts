@@ -61,7 +61,7 @@ const MAKERS: Record<string, string> = {
     'qwen3.5': 'Qwen', 'qwen3.6': 'Qwen', qwen4: 'Qwen', 'qwen3.8': 'Qwen', qwen3: 'Qwen', 'ornith': 'Ornith', saluki: 'Conway Research', underdog: 'Conway Research', bonsai: 'Prism ML', ternary: 'Prism ML',
     gpt: 'OpenAI', glm: 'Z.ai', gemma: 'Google', nemotron: 'NVIDIA', granite: 'IBM', 'lfm2.5': 'Liquid AI', lfm2: 'Liquid AI', ministral: 'Mistral', mistral: 'Mistral', xlam: 'Salesforce',
     minicpm5: 'OpenBMB', k2: 'MBZUAI IFM', lfm3: 'Liquid AI', g9v3: 'ai9stars', jan: 'Jan', smollm3: 'Hugging Face', phi: 'Microsoft', functiongemma: 'Google', spark: 'XHToken', raon: 'KRAFTON',
-    inkling: 'Thinking Machines Lab',
+    inkling: 'Thinking Machines Lab', 'nanbeige4.3': 'Nanbeige',
 }
 const LICENCES: Record<string, string> = {
     'ornith-1.5-9b': 'Unstated', 'glm-4.7-flash': 'MIT', 'nemotron-3.5-lightning': 'OpenMDW', 'lfm2.5-8b-a1b': 'LFM Open', 'lfm2-24b-a2b': 'LFM Open', 'xlam-2-8b': 'CC-BY-NC-4.0', 'underdog-poodle-4b': 'CC-BY-NC-4.0',
@@ -127,6 +127,8 @@ export const TEXT_MODELS: TextModel[] = [
     // Added 2026-11-20 (Kevin). Inkling 2 Mini is a looped mixture-of-experts model (26.4B, 3.4B active); it runs on
     // Unsloth's llama.cpp build (OTHER_ENGINES above) until a llama.cpp release loads it.
     text('inkling-2-mini', 'Inkling 2 Mini 26B-A3B (UD-Q4_K_M)', 'unsloth/Inkling-2-Mini-GGUF', 'Inkling-2-Mini-UD-Q4_K_M.gguf'),
+    // Added 2026-12-09 (Kevin), after Artificial Analysis's post: the highest-scoring open model under 20B total parameters. Nanbeige's own GGUF, its QAT Q4_K_M.
+    text('nanbeige4.3-3b', 'Nanbeige4.3 3B (Q4_K_M)', 'Nanbeige/Nanbeige4.3-3B-GGUF', 'Nanbeige4.3-3B-Q4_K_M.gguf'),
 ]
 
 /**
