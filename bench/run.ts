@@ -111,6 +111,9 @@ async function step(url: string, messages: ChatMessage[], signal: AbortSignal): 
         for (const line of lines) {
             if (!line.startsWith('data: ') || line === 'data: [DONE]') continue
             const event = JSON.parse(line.slice(6))
+            // llama-server reports a reply it could not read (a tool call in a format its parser rejects) as an error
+            // event inside the stream, after HTTP 200. Without this the turn is recorded as a short text reply with no call.
+            if (event.error) throw new Error(`engine error: ${String(event.error.message ?? JSON.stringify(event.error)).slice(0, 300)}`)
             if (event.timings) {
                 record.promptTokens = event.timings.prompt_n
                 record.generatedTokens = event.timings.predicted_n
