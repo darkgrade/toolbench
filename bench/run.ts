@@ -111,6 +111,9 @@ async function step(url: string, messages: ChatMessage[], signal: AbortSignal): 
         for (const line of lines) {
             if (!line.startsWith('data: ') || line === 'data: [DONE]') continue
             const event = JSON.parse(line.slice(6))
+            // llama-server reports a reply it could not read (a tool call in a format its parser rejects) as an error
+            // event inside the stream, after HTTP 200. Without this the turn is recorded as a short text reply with no call.
+            if (event.error) throw new Error(`engine error: ${String(event.error.message ?? JSON.stringify(event.error)).slice(0, 300)}`)
             if (event.timings) {
                 record.promptTokens = event.timings.prompt_n
                 record.generatedTokens = event.timings.predicted_n
@@ -317,7 +320,13 @@ async function measure(model: TextModel, pass: number, passes: number, server: R
             const result = await runTurn(url, conversation, text)
             const after = { camera: structuredClone(cameraService.getState()), view: { ...studioView.getState()! } }
             const outcome: TurnOutcome = { before, after, events: cameraService.events.slice(eventCount), calls: result.calls, reply: result.reply }
-            const mistakes: Mistake[] = [...(result.timedOut ? [{ severity: 'serious' as const, reason: `took longer than ${TURN_LIMIT_MS / 1000} s to decide` }] : []), ...expectation.check(outcome)]
+            // A turn the engine refused (the conversation outgrew the model's context, a template error) got no answer: never a pass.
+            const unanswered = result.reply.startsWith('(error:')
+            const mistakes: Mistake[] = [
+                ...(result.timedOut ? [{ severity: 'serious' as const, reason: `took longer than ${TURN_LIMIT_MS / 1000} s to decide` }] : []),
+                ...(unanswered ? [{ severity: 'serious' as const, reason: 'no answer: the engine refused the request' }] : []),
+                ...expectation.check(outcome),
+            ]
             const failures = mistakes.map(mistake => `${mistake.severity}: ${mistake.reason}`)
             records.push({ turn, said: text, kind: expectation.kind, expected: expectation.expected, passed: mistakes.length === 0, failures, credit: turnCredit(mistakes), ...result })
             stepDone(model.id, records.length, turns.length, `${passes > 1 ? `Pass ${pass} of ${passes}, t` : 'T'}urn ${turn}: "${text.length > 60 ? `${text.slice(0, 57)}…` : text}"`, {
