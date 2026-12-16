@@ -81,6 +81,7 @@ export const DROPPED_MODELS: { name: string; why: string }[] = [
     { name: 'Ministral 3 14B (Mistral)', why: 'Dropped: a dense model this size is too slow for instant tool calls on a laptop. It ran out of the 10 s limit on many turns, so its result measured speed more than ability.' },
     { name: 'Mistral Small 3.2 24B (Mistral)', why: 'Dropped: a dense model this size is too slow for instant tool calls on a laptop. It ran out of the 10 s limit on many turns, so its result measured speed more than ability.' },
     { name: 'DaisyRose 27B (RadixArk)', why: 'Dropped: a dense model this size is too slow for instant tool calls on a laptop. Measured here at Q4_K_M on 2026-11-20: 21.7 to 23.1 tokens a second, against about 68 for Ornith 1.5 9B on the same Mac.' },
+    { name: 'Loyal 6GB 27B (Loyal AI)', why: 'Dropped: a dense 27B model (ternary, 6.16 GB) is too slow for instant tool calls on a laptop, and it loads only in a llama.cpp build patched by its publisher. Measured here on 2026-12-16 on that build (llama.cpp 1f1e6cb plus the publisher\'s explicit-post patch, Metal): about 9 to 10 tokens a second writing and 56 reading a 1,350-token prompt, against about 68 writing for Ornith 1.5 9B on the same Mac. Not run through the benchmark.' },
 ]
 
 export const TEXT_MODELS: TextModel[] = [
